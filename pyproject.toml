@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-code-context"
+version = "0.1.0"
+description = "Plug-and-play AI code context graph — unified memory layer for AI coding tools"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+    {name = "AI Code Context Contributors"}
+]
+keywords = ["ai", "code-context", "knowledge-graph", "trust-score", "copilot", "cursor"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+dependencies = [
+    "click>=8.1",
+    "fastapi>=0.100",
+    "uvicorn[standard]>=0.20",
+    "gitpython>=3.1",
+    "pyyaml>=6.0",
+    "rich>=13.0",
+    "tree-sitter>=0.21",
+    "tree-sitter-python>=0.21",
+    "tree-sitter-javascript>=0.21",
+    "tree-sitter-typescript>=0.21",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.21",
+    "httpx>=0.24",
+    "ruff>=0.1",
+]
+
+[project.scripts]
+ai-context = "ai_code_context.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ai-code-context/ai-code-context-graph"
+Documentation = "https://github.com/ai-code-context/ai-code-context-graph#readme"
+Issues = "https://github.com/ai-code-context/ai-code-context-graph/issues"
+
+[tool.setuptools.packages.find]
+include = ["ai_code_context*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

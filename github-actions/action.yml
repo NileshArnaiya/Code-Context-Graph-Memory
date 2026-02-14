@@ -1,0 +1,73 @@
+name: "AI Code Context Quality Check"
+description: "Scan AI-generated code for anti-patterns, assign trust scores, and post results to PRs"
+author: "AI Code Context Contributors"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  min-trust-score:
+    description: "Minimum trust score required (0-100)"
+    required: false
+    default: "60"
+  block-on-failure:
+    description: "Fail the check if trust score is below threshold"
+    required: false
+    default: "true"
+  python-version:
+    description: "Python version to use"
+    required: false
+    default: "3.11"
+
+outputs:
+  trust-score:
+    description: "The overall trust score (0-100)"
+    value: ${{ steps.scan.outputs.score }}
+  grade:
+    description: "Letter grade (A-F)"
+    value: ${{ steps.scan.outputs.grade }}
+  issues-count:
+    description: "Number of issues found"
+    value: ${{ steps.scan.outputs.issues }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install AI Code Context
+      shell: bash
+      run: pip install ai-code-context
+
+    - name: Initialize & Analyze
+      shell: bash
+      run: |
+        ai-context init --repo ${{ github.workspace }}
+        ai-context analyze --repo ${{ github.workspace }}
+
+    - name: Scan
+      id: scan
+      shell: bash
+      run: |
+        ai-context scan --repo ${{ github.workspace }} --format json > /tmp/ai-report.json
+        SCORE=$(python3 -c "import json; r=json.load(open('/tmp/ai-report.json')); print(r['trustScore'])")
+        GRADE=$(python3 -c "import json; r=json.load(open('/tmp/ai-report.json')); print(r['summary'].get('grade','N/A'))")
+        ISSUES=$(python3 -c "import json; r=json.load(open('/tmp/ai-report.json')); print(len(r.get('issues',[])))")
+        echo "score=$SCORE" >> $GITHUB_OUTPUT
+        echo "grade=$GRADE" >> $GITHUB_OUTPUT
+        echo "issues=$ISSUES" >> $GITHUB_OUTPUT
+
+    - name: Check Threshold
+      if: inputs.block-on-failure == 'true'
+      shell: bash
+      run: |
+        SCORE=${{ steps.scan.outputs.score }}
+        MIN=${{ inputs.min-trust-score }}
+        if [ "$SCORE" -lt "$MIN" ]; then
+          echo "::error::Trust score ($SCORE) below threshold ($MIN)"
+          exit 1
+        fi

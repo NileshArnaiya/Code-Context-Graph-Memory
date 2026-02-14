@@ -1,0 +1,2 @@
+[console_scripts]
+ai-context = ai_code_context.cli:main
